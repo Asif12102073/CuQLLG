@@ -166,12 +166,12 @@ for name, Beff in cases.items():
 fig, ax = plt.subplots(2, 2, figsize=(13, 9))
 for k, (name, r) in enumerate(res.items()):
     a = ax[0, k]
-    a.plot(ts, r["ref"], "C0", lw=4, alpha=.4, label="Dense full-rho RK4 (same eq., dt/4)")
+    a.plot(ts, r["ref"], "C0", lw=4, alpha=.4, label="Dense full-density RK4 reference (same q-LLG equation, dt/4)")
     if HAVE_Q:
         a.plot(ts, r["q"], "k--", label="qllg LREI-RK4")
     a.plot(ts, r["llg"], "C2", label="Classical atomistic LLG")
-    a.axhline(r["E0"], color="gray", ls=":", label="Exact unitary (conserved)")
-    a.axhline(r["Emin"], color="r", ls="--", label=f"Exact E0 = {r['Emin']:.2f}")
+    a.axhline(r["E0"], color="gray", ls=":", label="Unitary energy reference (constant E₀)")
+    a.axhline(r["Emin"], color="r", ls="--", label=f"Ground-state energy (E_min)= {r['Emin']:.2f}")
     a.set(title=name, xlabel="t", ylabel="<H>"); a.legend(fontsize=7)
 a = ax[1, 0]
 for name, r in res.items():
