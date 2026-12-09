@@ -131,19 +131,49 @@ class QSpinSolver:
     ) -> LowRankState:
         """Solves the system over t_span = (t0, tf)."""
         t0, tf = t_span
-        n_steps = int(np.ceil((tf - t0) / dt))
-        # Upload initial state to active backend
+        span = tf - t0
+
+        if not np.isfinite(dt) or dt <= 0:
+            raise ValueError("dt must be finite and positive")
+
+        if not np.isfinite(t0) or not np.isfinite(tf) or span < 0:
+            raise ValueError("t_span must contain finite values with tf >= t0")
+
+        # Construct the time grid.
+        ratio = span / dt
+        n_full = int(np.floor(ratio))
+
+        remainder = span - n_full * dt
+
+        # Correct floating-point residuals near an exact multiple of dt.
+        tol = 32 * np.finfo(float).eps * max(abs(span), abs(dt))
+        if remainder < tol:
+            remainder = 0.0
+        elif dt - remainder < tol:
+            n_full += 1
+            remainder = 0.0
+
+        # Transfer initial state to the selected backend.
         curr_state = LowRankState(
             V=self.backend.to_device(initial_state.V),
             lambda_vec=self.backend.to_device(initial_state.lambda_vec)
         )
+
         if callback is not None:
             callback(t0, curr_state)
-        t = t0
-        for _ in range(n_steps):
+
+        # Full steps.
+        for k in range(n_full):
             curr_state = self.step(curr_state, dt)
-            t += dt
             if callback is not None:
-                callback(t, curr_state)
+                last_full = (k == n_full - 1 and remainder == 0.0)
+                callback(tf if last_full else t0 + (k + 1) * dt, curr_state)
+
+        # Final shortened step.
+        if remainder > 0.0:
+            curr_state = self.step(curr_state, remainder)
+            if callback is not None:
+                callback(tf, curr_state)
         self.backend.synchronize()
         return curr_state
+
