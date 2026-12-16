@@ -1,5 +1,5 @@
 # CuQLLG
-CuPy based Quantum-LLG solver library. This is a CuPy based numerical Quantum-LLG equation solver originally developed by Vahid Azimi et al.  in MATLAB. This is a reimplentation of that solver but using CuBLAS , CuSolver and Numba JIT compiler ( if the backend is CPU) .  This is the LREI algorithm implementation( version 0.10 comes only with RK4 ) 
+CuPy based Quantum-LLG solver library. This is a CuPy based numerical Quantum-LLG equation solver originally developed by Vahid Azimi et al.  in MATLAB. This is a re-implementation of that solver but using CuBLAS, cuSolver and NumPy BLAS libraries ( if the backend is CPU) . Optionally one can warm-start their solver using a simple custom Numba JIT kernel on the CPU. ( This is the LREI algorithm implementation version 0.10 comes only with RK4 ) 
 
 
 ## Installation 
